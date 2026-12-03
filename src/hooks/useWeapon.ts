@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { WEAPONS, Weapon } from "@/config/weapons";
 
-export function useWeapon() {
+export function useWeapon(enabled: boolean) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const currentWeapon = WEAPONS[selectedIndex];
 
@@ -22,6 +22,8 @@ export function useWeapon() {
   }, []);
 
   useEffect(() => {
+    if (!enabled) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const num = parseInt(e.key);
       if (num >= 1 && num <= WEAPONS.length) {
@@ -45,7 +47,7 @@ export function useWeapon() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("wheel", handleScroll);
     };
-  }, [selectWeapon, nextWeapon, prevWeapon]);
+  }, [enabled, selectWeapon, nextWeapon, prevWeapon]);
 
   return {
     weapons: WEAPONS,

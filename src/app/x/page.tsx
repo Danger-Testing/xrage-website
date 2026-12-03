@@ -29,6 +29,7 @@ function TweetPageContent() {
   // Tweet URL state
   const [submittedUrl, setSubmittedUrl] = useState(urlParam);
   const tweetId = submittedUrl.match(/status\/(\d+)/)?.[1] || (/^\d+$/.test(submittedUrl) ? submittedUrl : "");
+  const hasTweet = Boolean(tweetId);
 
   // Location state
   const [selectedLocation, setSelectedLocation] = useState(0);
@@ -101,7 +102,7 @@ function TweetPageContent() {
   const hasSavedDestruction = useRef(false);
 
   // Custom hooks
-  const { weapons, currentWeapon, selectedIndex, selectWeapon } = useWeapon();
+  const { weapons, currentWeapon, selectedIndex, selectWeapon } = useWeapon(hasTweet);
   const { burnLevel, isDestroyed, isExploding, destroyedByWeapon, applyDamage, stopDamage, destroyByVolcano, destroyWithWeapon, completeExplosion, reset, undoDestroy } = useDamage();
   const { play, stop } = useAudio();
 
@@ -119,9 +120,10 @@ function TweetPageContent() {
   useEffect(() => { inDangerZoneRef.current = inDangerZone; }, [inDangerZone]);
   useEffect(() => { dragOffsetRef.current = dragOffset; }, [dragOffset]);
 
-  // Track pointer position and handle global pointer events (runs once)
-  // Supports both mouse and touch
+  // Track mouse and touch gestures during play.
   useEffect(() => {
+    if (!hasTweet) return;
+
     // Shared logic for pointer move (mouse or touch)
     const handlePointerMove = (clientX: number, clientY: number) => {
       setMousePos({ x: clientX, y: clientY });
@@ -205,7 +207,7 @@ function TweetPageContent() {
       window.removeEventListener("touchcancel", handleTouchEnd);
       document.removeEventListener("selectstart", handleSelectStart);
     };
-  }, [play, stop, stopDamage]);
+  }, [hasTweet, play, stop, stopDamage]);
 
   // Drag explosion state
   const [isExplodingDrag, setIsExplodingDrag] = useState(false);
@@ -367,6 +369,100 @@ function TweetPageContent() {
     }
   };
 
+  const navigation = (
+    <nav className={`${hasTweet ? "absolute top-0 left-0" : "relative sm:min-h-36"} w-full px-3 sm:px-6 pt-8 sm:pt-10 pb-2 sm:pb-4 z-50`}>
+      {/* Mobile layout */}
+      <div className="flex flex-col items-center gap-2 sm:hidden">
+        <a href="/" className="hover:opacity-80">
+          <img src="/x.png" alt="xrageroom" className="h-12" />
+        </a>
+        <div
+          aria-label="Follow Marc on Appdrop"
+          className="absolute right-4 top-7"
+          data-appdrop-creator="marcgmbh"
+          data-appdrop-creator-name="Marc"
+          data-appdrop-follow-widget
+          data-appdrop-source="xrageroom"
+          data-appdrop-variant="star"
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        />
+        {tweetId && (
+          <button
+            onClick={handleReset}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors text-base"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+            </svg>
+            <span className="font-bold">Reset</span>
+          </button>
+        )}
+      </div>
+      {/* Desktop layout */}
+      <div className="hidden sm:block">
+        {/* Absolutely centered logo */}
+        <a href="/" className="absolute left-1/2 -translate-x-1/2 hover:opacity-80">
+          <img src="/x.png" alt="xrageroom" className="h-24" />
+        </a>
+        {/* Compact Appdrop follow widget for narrower desktop widths */}
+        <div
+          className="absolute right-10 top-[60px] lg:hidden"
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        >
+          <div
+            aria-label="Follow Marc on Appdrop"
+            data-appdrop-creator="marcgmbh"
+            data-appdrop-creator-name="Marc"
+            data-appdrop-follow-widget
+            data-appdrop-source="xrageroom"
+            data-appdrop-variant="star"
+          />
+        </div>
+        {/* Full Appdrop follow widget for wide desktop widths */}
+        <div
+          className="absolute right-6 top-10 hidden lg:block"
+          onMouseDown={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+        >
+          <div
+            aria-label="Follow Marc on Appdrop"
+            data-appdrop-creator="marcgmbh"
+            data-appdrop-creator-name="Marc"
+            data-appdrop-follow-widget
+            data-appdrop-source="xrageroom"
+          />
+        </div>
+        {/* Reset button on left */}
+        {tweetId && (
+          <button
+            onClick={handleReset}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="flex items-center gap-3 text-white/70 hover:text-white transition-colors text-2xl"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
+            </svg>
+            <span className="font-bold">Reset</span>
+          </button>
+        )}
+      </div>
+    </nav>
+  );
+
+  if (!hasTweet) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-[url('/bg.jpg')] bg-cover bg-center">
+        {navigation}
+        <main className="flex flex-1 items-center justify-center p-4">
+          <TweetInput initialUrl={urlParam} onSubmit={handleTweetSubmit} />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
@@ -376,87 +472,7 @@ function TweetPageContent() {
       onMouseUp={handleMouseUp}
       onTouchStart={handleTouchStart}
     >
-      {/* Navigation - Mobile: centered column, Desktop: spread row */}
-      <nav className="absolute top-0 left-0 w-full px-3 sm:px-6 pt-8 sm:pt-10 pb-2 sm:pb-4 z-50">
-        {/* Mobile layout */}
-        <div className="flex flex-col items-center gap-2 sm:hidden">
-          <a href="/" className="hover:opacity-80">
-            <img src="/x.png" alt="xrageroom" className="h-12" />
-          </a>
-          <div
-            aria-label="Follow Marc on Appdrop"
-            className="absolute right-4 top-7"
-            data-appdrop-creator="marcgmbh"
-            data-appdrop-creator-name="Marc"
-            data-appdrop-follow-widget
-            data-appdrop-source="xrageroom"
-            data-appdrop-variant="star"
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-          />
-          {tweetId && (
-            <button
-              onClick={handleReset}
-              onMouseDown={(e) => e.stopPropagation()}
-              className="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors text-base"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
-              </svg>
-              <span className="font-bold">Reset</span>
-            </button>
-          )}
-        </div>
-        {/* Desktop layout */}
-        <div className="hidden sm:block">
-          {/* Absolutely centered logo */}
-          <a href="/" className="absolute left-1/2 -translate-x-1/2 hover:opacity-80">
-            <img src="/x.png" alt="xrageroom" className="h-24" />
-          </a>
-          {/* Compact Appdrop follow widget for narrower desktop widths */}
-          <div
-            className="absolute right-10 top-[60px] lg:hidden"
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-          >
-            <div
-              aria-label="Follow Marc on Appdrop"
-              data-appdrop-creator="marcgmbh"
-              data-appdrop-creator-name="Marc"
-              data-appdrop-follow-widget
-              data-appdrop-source="xrageroom"
-              data-appdrop-variant="star"
-            />
-          </div>
-          {/* Full Appdrop follow widget for wide desktop widths */}
-          <div
-            className="absolute right-6 top-10 hidden lg:block"
-            onMouseDown={(e) => e.stopPropagation()}
-            onTouchStart={(e) => e.stopPropagation()}
-          >
-            <div
-              aria-label="Follow Marc on Appdrop"
-              data-appdrop-creator="marcgmbh"
-              data-appdrop-creator-name="Marc"
-              data-appdrop-follow-widget
-              data-appdrop-source="xrageroom"
-            />
-          </div>
-          {/* Reset button on left */}
-          {tweetId && (
-            <button
-              onClick={handleReset}
-              onMouseDown={(e) => e.stopPropagation()}
-              className="flex items-center gap-3 text-white/70 hover:text-white transition-colors text-2xl"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clipRule="evenodd" />
-              </svg>
-              <span className="font-bold">Reset</span>
-            </button>
-          )}
-        </div>
-      </nav>
+      {navigation}
 
       {/* Custom weapon cursor */}
       <WeaponCursor
@@ -505,13 +521,8 @@ function TweetPageContent() {
 
       {/* Main content area */}
       <div className="flex items-center justify-center h-full">
-        {/* Input form when no tweet */}
-        {!tweetId && !isDestroyed && (
-          <TweetInput initialUrl={urlParam} onSubmit={handleTweetSubmit} />
-        )}
-
         {/* Tweet display */}
-        {tweetId && !isDestroyed && !isExploding && !isExplodingDrag && !blackout && (
+        {!isDestroyed && !isExploding && !isExplodingDrag && !blackout && (
           <div
             ref={tweetContainerRef}
             className={`relative ${currentWeapon.id === "cursor" ? "cursor-grab active:cursor-grabbing" : ""} ${isDraggingTweet ? "scale-95" : ""}`}
@@ -582,7 +593,6 @@ function TweetPageContent() {
       <WeaponSelector
         selectedIndex={selectedIndex}
         onSelect={selectWeapon}
-        disabled={!tweetId}
       />
 
       {/* Danger zone - volcano glow (right 20%) */}
